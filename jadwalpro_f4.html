@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JadwalPro — Generator Jadwal Sekolah (Format F4 Induk)</title>
+<style>
+:root{
+  --navy:#172554;--blue:#2563eb;--cyan:#06b6d4;--violet:#7c3aed;--green:#10b981;--orange:#f97316;
+  --ink:#111827;--muted:#64748b;--line:#cbd5e1;--bg:#f3f6ff;
+  --hdr-bg:#00b0f0;--hdr-fg:#000000;--hdr-sub:#f2cc8f;
+  --cls7:#ffc000;--cls8:#ffff00;--cls9:#5b9bd5;
+  --special:#ff3399;--break-bg:#ffff00;--gap-bg:#f4b084;--panel-bg:#7030a0;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(115deg,#172554,#4338ca 55%,#0891b2);color:white;padding:18px clamp(16px,4vw,40px);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.brandmark{width:46px;height:46px;border-radius:14px;background:#ffffff24;display:grid;place-items:center;font-size:24px;border:1px solid #ffffff50}
+.brand h1{margin:0;font-size:21px;letter-spacing:.2px}
+.brand p{margin:2px 0 0;color:#dbeafe;font-size:12px}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+.wrap{max-width:1520px;margin:auto;padding:20px clamp(12px,2.5vw,32px) 48px}
+.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;background:var(--blue);color:white;box-shadow:0 4px 12px #1d4ed822}
+.btn:hover:not(:disabled){filter:brightness(1.05);transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.secondary{background:#e8edff;color:#263a82;box-shadow:none}
+.btn.light{background:white;color:#1e3a8a}
+.btn.green{background:var(--green)}
+.btn.orange{background:var(--orange)}
+.btn.small{padding:6px 10px;font-size:12px}
+.btn.icon-btn{padding:4px 7px;font-size:11px;line-height:1;border-radius:6px}
+.move-btns{display:inline-flex;gap:4px;white-space:nowrap}
+.sub-box{margin-top:14px;padding:12px;border:1px solid #e2e8f0;border-radius:12px;background:#f8faff}
+.sub-box h4{margin:0 0 8px;font-size:14px;color:#1e293b}
+.hero{background:white;border:1px solid #e6eaff;border-radius:18px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 8px 24px #293a7b0b;margin-bottom:16px}
+.hero h2{margin:0 0 3px;font-size:17px}
+.hero p{margin:0;color:var(--muted)}
+.status{font-size:12px;font-weight:700;padding:7px 12px;border-radius:99px;background:#fff7ed;color:#c2410c;white-space:nowrap}
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.stat{border-radius:15px;padding:14px;color:white;background:linear-gradient(130deg,#2563eb,#06b6d4)}
+.stat:nth-child(2){background:linear-gradient(130deg,#7c3aed,#c026d3)}
+.stat:nth-child(3){background:linear-gradient(130deg,#f97316,#f59e0b)}
+.stat:nth-child(4){background:linear-gradient(130deg,#059669,#14b8a6)}
+.stat b{font-size:24px;display:block}
+.stat span{font-size:12px;opacity:.92}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}
+.tab{border:1px solid #dbe3ff;background:white;color:#53617c;padding:9px 14px;border-radius:11px;font-weight:700;cursor:pointer}
+.tab.active{background:linear-gradient(110deg,#2563eb,#7c3aed);color:white;border-color:transparent;box-shadow:0 5px 14px #4f46e533}
+.panel{background:white;border:1px solid #e5eaf5;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 8px 24px #293a7b08}
+.panel h3{margin:0 0 12px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.field{grid-column:span 4;min-width:0}
+.field.wide{grid-column:span 6}
+.field.full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:800;color:#475569;margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;border:1px solid #d8e0ef;border-radius:9px;padding:9px 11px;font:inherit;background:#fbfcff;color:#18233b;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#6366f1;box-shadow:0 0 0 3px #6366f122}
+.hint{font-size:11px;color:#718096;margin-top:4px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.toolbar select,.toolbar input{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:white;font:inherit}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:11px}
+.editor-table{border-collapse:collapse;width:100%;min-width:640px}
+.editor-table th,.editor-table td{padding:8px 10px;border-bottom:1px solid #edf0f6;text-align:left;font-size:12px}
+.editor-table th{background:#f2f5ff;color:#34416a;font-weight:800;position:sticky;top:0}
+.editor-table td input{width:100%;border:1px solid #dce3f0;border-radius:6px;padding:5px 7px;font:inherit}
+.logo-preview{width:72px;height:72px;border:1px dashed #a5b4fc;border-radius:12px;display:grid;place-items:center;overflow:hidden;background:#f8faff;color:#64748b;font-size:11px}
+.logo-preview img{max-width:100%;max-height:100%;object-fit:contain}
+.notice{padding:11px 14px;border-radius:11px;background:#eff6ff;color:#1e40af;font-size:12px;margin:10px 0}
+.warn{background:#fff7ed;color:#9a3412}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+footer{text-align:center;color:#8a94a9;font-size:11px;padding:16px}
+
+/* ====== FORMAT CETAKAN INDUK F4 (SEPERTI PDF REFERENSI) ====== */
+.induk-sheet{
+  background:#ffffff;
+  color:#000000;
+  font-family:"Times New Roman",Times,Georgia,serif;
+  padding:4px 6px;
+}
+.induk-kop{
+  display:grid;
+  grid-template-columns:86px 1fr 86px;
+  align-items:center;
+  gap:8px;
+  margin-bottom:5px;
+}
+.induk-logo{
+  width:72px;height:78px;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto;
+}
+.induk-logo img{max-width:72px;max-height:78px;object-fit:contain}
+.induk-logo-placeholder{
+  width:64px;height:70px;border:1px dashed #94a3b8;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:#64748b;text-align:center;font-family:Arial,sans-serif;
+}
+.induk-kop-text{text-align:center;line-height:1.18}
+.induk-kop-text .kop-title{font-size:13pt;font-weight:700;text-transform:uppercase;letter-spacing:.2px}
+.induk-kop-text .kop-sub{font-size:11.5pt;font-weight:700;text-transform:uppercase}
+.induk-kop-text .kop-addr{font-size:10pt;font-style:italic;font-weight:700}
+.induk-kop-text .kop-email{font-size:9.5pt;font-style:italic;font-weight:700}
+
+.induk-main-grid{
+  display:grid;
+  grid-template-columns:1fr 228px;
+  gap:0;
+  align-items:start;
+}
+
+table.induk-table{
+  width:100%;
+  border-collapse:collapse;
+  table-layout:fixed;
+  font-family:Arial,Helvetica,sans-serif;
+}
+table.induk-table th,
+table.induk-table td{
+  border:1px solid #000000;
+  padding:1.4px 2px;
+  text-align:center;
+  vertical-align:middle;
+  font-size:7.6pt;
+  line-height:1.12;
+  color:#000000;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+table.induk-table thead tr.top-hdr th{
+  background:var(--hdr-bg);
+  color:var(--hdr-fg);
+  font-weight:700;
+  font-size:7.8pt;
+  padding:2.5px 2px;
+}
+table.induk-table thead tr.sub-hdr th.cls-hdr{
+  font-weight:700;
+  font-size:7.5pt;
+  color:#000;
+  padding:2px 1px;
+}
+.cls-7{background:var(--cls7)!important}
+.cls-8{background:var(--cls8)!important}
+.cls-9{background:var(--cls9)!important}
+
+.col-day{width:24px;font-weight:700;font-size:7.2pt!important;background:#ffffff}
+.col-time{width:58px;font-weight:700;font-size:7pt!important;background:#ffffff}
+.col-jam{width:28px;font-weight:700;font-size:7.3pt!important;background:#ffffff}
+.col-cls{width:auto;font-weight:700}
+
+.day-vert{
+  writing-mode:vertical-rl;
+  transform:rotate(180deg);
+  display:inline-block;
+  letter-spacing:2px;
+  font-weight:700;
+  font-size:7.4pt;
+}
+
+.row-special td.special-cell{
+  background:var(--special)!important;
+  color:#000000!important;
+  font-weight:700;
+  font-size:7.6pt!important;
+  letter-spacing:.3px;
+}
+.row-break td.break-cell{
+  background:var(--break-bg)!important;
+  color:#000000!important;
+  font-weight:700;
+  font-size:7.4pt!important;
+  letter-spacing:2px;
+}
+.cell-code{font-weight:700;font-size:7.4pt}
+.cell-empty{color:#64748b}
+
+/* Panel kanan: KODE MAPEL, KODE GURU, Guru Piket */
+.right-legend{
+  width:228px;
+  border-left:10px solid var(--gap-bg);
+}
+table.legend-table{
+  width:100%;
+  border-collapse:collapse;
+  font-family:"Times New Roman",Times,Georgia,serif;
+}
+table.legend-table th,
+table.legend-table td{
+  border:1px solid #000000;
+  padding:1.1px 4px;
+  font-size:7.5pt;
+  line-height:1.14;
+  color:#000000;
+}
+table.legend-table th.sec-hdr{
+  background:var(--panel-bg);
+  color:#ffffff;
+  font-weight:700;
+  text-align:center;
+  font-size:8pt;
+  padding:2px 4px;
+}
+table.legend-table td.code-col{
+  width:34px;
+  text-align:center;
+  font-weight:700;
+  background:#ffffff;
+}
+table.legend-table td.name-col{
+  font-weight:700;
+  background:#ffffff;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+table.legend-table td.blank-row{
+  height:12px;
+  background:#ffffff;
+}
+
+/* Bagian bawah: KETERANGAN (kiri) & Tanda Tangan (kanan) */
+.induk-footer{
+  display:grid;
+  grid-template-columns:1fr 228px;
+  gap:12px;
+  margin-top:6px;
+  align-items:start;
+  font-family:"Times New Roman",Times,Georgia,serif;
+  break-inside:avoid;
+}
+.notes-box{
+  font-size:7.8pt;
+  line-height:1.32;
+  font-weight:700;
+  color:#000000;
+}
+.notes-title{
+  text-transform:uppercase;
+  margin-bottom:2px;
+}
+.notes-textarea{
+  width:100%;
+  min-height:76px;
+  border:1px solid #cbd5e1;
+  border-radius:6px;
+  padding:5px 7px;
+  font:700 8.5pt/1.35 "Times New Roman",Times,Georgia,serif;
+  color:#000;
+  background:#fffef5;
+  resize:vertical;
+}
+.notes-print-text{
+  display:none;
+  white-space:pre-line;
+  font-size:7.8pt;
+  line-height:1.32;
+  font-weight:700;
+}
+.sign-box{
+  text-align:left;
+  font-size:8.4pt;
+  line-height:1.3;
+  font-weight:700;
+  padding-left:6px;
+}
+.sign-space{height:44px}
+
+/* Cetakan F4 (330mm x 215mm / 215.9mm x 355.6mm portrait F4 folio) */
+@page{
+  size:215.9mm 355.6mm portrait;
+  margin:5mm 6mm;
+}
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{background:#ffffff!important;color:#000000!important;margin:0}
+  .no-print,header,.hero,.tabs,.panel.settings,.panel.controls,.statgrid,footer{display:none!important}
+  .wrap{max-width:none;padding:0;margin:0}
+  .panel{border:0;box-shadow:none;padding:0;margin:0;border-radius:0;background:transparent}
+  #preview{display:none!important}
+  #printArea{display:block!important}
+  .induk-sheet{padding:0}
+  .notes-textarea{display:none!important}
+  .notes-print-text{display:block!important}
+  .induk-logo-placeholder{display:none!important}
+}
+</style>
+</head>
+<body>
+<header class="no-print">
+  <div class="brand">
+    <div class="brandmark">📚</div>
+    <div>
+      <h1>JadwalPro</h1>
+      <p>XML aSc Timetables → Jadwal Induk Sekolah (Format F4)</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn light" onclick="document.getElementById('xmlFile').click()">⬆ Unggah XML</button>
+    <button class="btn green" onclick="window.print()">🖨 Cetak F4</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero no-print">
+    <div>
+      <h2>Jadwal Pelajaran Induk Format F4</h2>
+      <p>Unggah XML aSc Timetables, atur kode mapel/guru & guru piket di aplikasi, lalu isi catatan manual sebelum cetak F4.</p>
+    </div>
+    <span class="status" id="status">Belum ada file XML</span>
+  </section>
+
+  <div class="statgrid no-print">
+    <div class="stat"><b id="nClass">0</b><span>Rombel / Kelas</span></div>
+    <div class="stat"><b id="nTeacher">0</b><span>Guru</span></div>
+    <div class="stat"><b id="nSubject">0</b><span>Mata Pelajaran</span></div>
+    <div class="stat"><b id="nLesson">0</b><span>Penempatan (Cards)</span></div>
+  </div>
+
+  <nav class="tabs no-print">
+    <button class="tab active" data-tab="jadwal">🗓 Jadwal Induk</button>
+    <button class="tab" data-tab="identitas">🏫 Kop & Logo</button>
+    <button class="tab" data-tab="waktu">⏰ Jam & Kegiatan Khusus</button>
+    <button class="tab" data-tab="data">✏️ Kode Mapel & Guru</button>
+    <button class="tab" data-tab="piket">👥 Guru Piket</button>
+    <button class="tab" data-tab="github">🚀 GitHub</button>
+  </nav>
+
+  <section id="tab-jadwal" class="panel controls no-print">
+    <h3>📂 Sumber Jadwal & Catatan Manual</h3>
+    <input id="xmlFile" type="file" accept=".xml,text/xml,application/xml" hidden>
+    <div class="toolbar">
+      <button class="btn" onclick="document.getElementById('xmlFile').click()">Pilih file XML</button>
+      <button class="btn green" onclick="window.print()">🖨 Cetak F4</button>
+      <button class="btn secondary" onclick="clearNotes()">Kosongkan catatan</button>
+      <button class="btn secondary" onclick="downloadBackup()">Simpan konfigurasi</button>
+      <label class="btn secondary" style="cursor:pointer">Muat konfigurasi<input type="file" accept=".json" hidden onchange="loadBackup(event)"></label>
+    </div>
+    <div class="notice">
+      Catatan di bawah dikosongkan secara default agar dapat diisi manual. Kode Mapel, Kode Guru, dan Guru Piket dapat diisi/diubah langsung melalui tab aplikasi.
+    </div>
+    <div id="loadError" class="notice warn hidden"></div>
+    <div id="preview" class="muted">Pratinjau jadwal induk akan tampil di sini setelah file XML diunggah (atau klik "Muat konfigurasi" / isi data manual).</div>
+  </section>
+
+  <section id="tab-identitas" class="panel settings hidden no-print">
+    <h3>🏫 Kop Sekolah, Logo Kiri & Kanan, dan Penandatangan</h3>
+    <div class="grid">
+      <div class="field wide">
+        <label>Baris 1 (Judul utama jadwal)</label>
+        <input id="docTitle" value="JADWAL PELAJARAN SMP NEGERI 3 GANGGA SEMESTER GANJIL">
+      </div>
+      <div class="field wide">
+        <label>Baris 2 (Tahun ajaran)</label>
+        <input id="academicYear" value="TAHUN AJARAN 2026-2027">
+      </div>
+      <div class="field wide">
+        <label>Baris 3 (Alamat sekolah)</label>
+        <input id="address" value="Jln. Bentek, Desa Bentek, Kec. Gangga, Kab. Lombok Utara 83353">
+      </div>
+      <div class="field wide">
+        <label>Baris 4 (Email / kontak)</label>
+        <input id="email" value="Email: smpneg3gangga@gmail.com">
+      </div>
+      <div class="field wide">
+        <label>Logo kiri (Kabupaten / Instansi)</label>
+        <input id="logoLeftFile" type="file" accept="image/*">
+        <div class="row" style="margin-top:6px">
+          <div class="logo-preview" id="logoLeftPreview">Logo Kiri</div>
+          <button class="btn small secondary" onclick="clearLogo('left')">Hapus</button>
+        </div>
+      </div>
+      <div class="field wide">
+        <label>Logo kanan (Logo Sekolah)</label>
+        <input id="logoRightFile" type="file" accept="image/*">
+        <div class="row" style="margin-top:6px">
+          <div class="logo-preview" id="logoRightPreview">Logo Kanan</div>
+          <button class="btn small secondary" onclick="clearLogo('right')">Hapus</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Label tanda tangan</label>
+        <input id="signLabel" value="Mengetahui :">
+      </div>
+      <div class="field">
+        <label>Jabatan penandatangan</label>
+        <input id="signRole" value="Kepala Sekolah,">
+      </div>
+      <div class="field">
+        <label>Nama kepala sekolah</label>
+        <input id="principal" value="I Nyoman Kandia, S.Pd.">
+      </div>
+      <div class="field wide">
+        <label>NIP kepala sekolah</label>
+        <input id="nip" value="NIP. 19661231 199702 1 018">
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <button class="btn" onclick="renderSchedule()">Terapkan identitas</button>
+    </div>
+  </section>
+
+  <section id="tab-waktu" class="panel settings hidden no-print">
+    <h3>⏰ Pengaturan Jam, Istirahat & Kegiatan Khusus</h3>
+    <div class="notice">
+      Waktu dan jam pelajaran diambil dari XML aSc Timetables. Anda juga dapat mengatur jeda istirahat hari biasa maupun khusus hari Jumat, serta baris kegiatan khusus.
+    </div>
+    <div class="grid">
+      <div class="field">
+        <label>Istirahat setelah jam ke- (hari biasa)</label>
+        <select id="breakAfter">
+          <option value="0">Tidak ada</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4" selected>4</option>
+          <option value="5">5</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Label istirahat</label>
+        <input id="breakLabel" value="ISTIRAHAT">
+      </div>
+      <div class="field">
+        <label>Durasi istirahat (menit)</label>
+        <input id="breakDuration" type="number" min="0" max="120" value="20">
+      </div>
+
+      <div class="field full">
+        <div class="sub-box">
+          <h4>🕌 Pengaturan Jam Istirahat Khusus Hari Jumat</h4>
+          <div class="grid">
+            <div class="field">
+              <label>Mode istirahat hari Jumat</label>
+              <select id="fridayBreakMode" onchange="toggleFridayBreakCustom();renderSchedule();">
+                <option value="same" selected>Sama dengan hari biasa</option>
+                <option value="after_period">Setelah jam ke- (durasi menit)</option>
+                <option value="custom_time">Rentang waktu manual (jam:menit)</option>
+                <option value="none">Tidak ada istirahat di hari Jumat</option>
+              </select>
+            </div>
+            <div class="field" id="fridayAfterWrap">
+              <label>Istirahat Jumat setelah jam ke-</label>
+              <select id="fridayBreakAfter">
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+            </div>
+            <div class="field" id="fridayDurWrap">
+              <label>Durasi istirahat Jumat (menit)</label>
+              <input id="fridayBreakDuration" type="number" min="0" max="180" value="30">
+            </div>
+            <div class="field hidden" id="fridayCustomStartWrap">
+              <label>Mulai istirahat Jumat (HH:MM)</label>
+              <input id="fridayBreakStart" value="10:10" placeholder="mis. 10:10">
+            </div>
+            <div class="field hidden" id="fridayCustomEndWrap">
+              <label>Selesai istirahat Jumat (HH:MM)</label>
+              <input id="fridayBreakEnd" value="10:40" placeholder="mis. 10:40">
+            </div>
+            <div class="field">
+              <label>Label istirahat Jumat</label>
+              <input id="fridayBreakLabel" value="ISTIRAHAT JUMAT">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field wide">
+        <label>Kegiatan khusus per hari & jam ke- (format: Hari:Jam=Label, pisahkan koma)</label>
+        <input id="specialActivities" value="Senin:1=Upacara Bendera, Sabtu:1=LITERASI, SENAM, KEBERSIHAN, MAKAN BERSAMA">
+        <div class="hint">Contoh: <code>Senin:1=Upacara Bendera, Sabtu:1=LITERASI, SENAM, KEBERSIHAN, MAKAN BERSAMA</code></div>
+      </div>
+      <div class="field wide">
+        <label>Catatan / Keterangan bawah (diisi manual)</label>
+        <textarea id="notesInput" rows="3" placeholder="Kosongkan atau ketik catatan manual di sini..." oninput="syncNotesFromInput()"></textarea>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" onclick="renderSchedule()">Terapkan pengaturan waktu</button>
+      <button class="btn secondary" onclick="clearNotes()">Kosongkan catatan</button>
+    </div>
+  </section>
+
+  <section id="tab-data" class="panel settings hidden no-print">
+    <h3>✏️ Kode Mata Pelajaran & Kode Guru</h3>
+    <div class="notice">
+      Isi atau ubah <b>Kode</b> di sini agar sesuai dengan yang tampil di sel jadwal induk dan tabel legenda kanan. Gunakan tombol <b>▲ / ▼</b> untuk menggeser urutan nama guru ke atas atau ke bawah.
+    </div>
+
+    <h4>Daftar Kode Mata Pelajaran</h4>
+    <div class="tablewrap">
+      <table class="editor-table">
+        <thead><tr><th style="width:120px">Kode</th><th>Nama Mata Pelajaran</th><th style="width:90px">Aksi</th></tr></thead>
+        <tbody id="subjectRows"></tbody>
+      </table>
+    </div>
+    <div class="row" style="margin:10px 0 20px">
+      <input id="newSubjectCode" placeholder="Kode (mis. A / BK)" style="padding:9px;border:1px solid #d8e0ef;border-radius:8px;width:130px">
+      <input id="newSubjectName" placeholder="Nama mata pelajaran" style="padding:9px;border:1px solid #d8e0ef;border-radius:8px;flex:1;min-width:200px">
+      <button class="btn small" onclick="addSubject()">+ Tambah mapel</button>
+    </div>
+
+    <h4>Daftar Kode Guru</h4>
+    <div class="tablewrap">
+      <table class="editor-table">
+        <thead><tr><th style="width:92px">Urutan</th><th style="width:120px">Kode</th><th>Nama Guru</th><th style="width:90px">Aksi</th></tr></thead>
+        <tbody id="teacherRows"></tbody>
+      </table>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <input id="newTeacherCode" placeholder="Kode (mis. 1 / 29)" style="padding:9px;border:1px solid #d8e0ef;border-radius:8px;width:130px">
+      <input id="newTeacherName" placeholder="Nama lengkap guru" style="padding:9px;border:1px solid #d8e0ef;border-radius:8px;flex:1;min-width:200px">
+      <button class="btn small" onclick="addTeacher()">+ Tambah guru</button>
+    </div>
+  </section>
+
+  <section id="tab-piket" class="panel settings hidden no-print">
+    <h3>👥 Guru Piket (Tampil di Panel Kanan Bawah)</h3>
+    <div class="notice">
+      Tambahkan guru piket per hari. Pada tabel kanan bawah akan tampil inisial hari (S, S, R, K, J, S) dan daftar kode/nama guru piket.
+    </div>
+    <div class="grid">
+      <div class="field">
+        <label>Hari</label>
+        <select id="dutyDay">
+          <option value="Senin">Senin (S)</option>
+          <option value="Selasa">Selasa (S)</option>
+          <option value="Rabu">Rabu (R)</option>
+          <option value="Kamis">Kamis (K)</option>
+          <option value="Jumat">Jumat (J)</option>
+          <option value="Sabtu">Sabtu (S)</option>
+        </select>
+      </div>
+      <div class="field wide">
+        <label>Kode / Nama Guru Piket</label>
+        <input id="dutyName" list="teacherDutyOptions" placeholder="Contoh: 14 dan 19 atau pilih dari daftar guru">
+      </div>
+    </div>
+    <datalist id="teacherDutyOptions"></datalist>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" onclick="addDuty()">+ Tambah guru piket</button>
+      <button class="btn secondary" onclick="db.duties=[];renderDuties();renderSchedule();">Kosongkan piket</button>
+    </div>
+    <div class="tablewrap" style="margin-top:12px">
+      <table class="editor-table">
+        <thead><tr><th style="width:120px">Hari</th><th>Kode / Nama Guru Piket</th><th style="width:90px">Aksi</th></tr></thead>
+        <tbody id="dutyRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-github" class="panel settings hidden no-print">
+    <h3>🚀 Publikasikan melalui GitHub Pages</h3>
+    <p class="muted">Aplikasi berjalan 100% di browser tanpa server eksternal.</p>
+    <ol>
+      <li>Buat repositori baru di GitHub dan unggah file <code>index.html</code> ini.</li>
+      <li>Buka <b>Settings → Pages</b>, pilih branch <b>main</b> dan folder <b>/(root)</b>, lalu Save.</li>
+    </ol>
+    <button class="btn" onclick="downloadApp()">⬇ Unduh index.html</button>
+  </section>
+
+  <section id="printArea" class="panel hidden"></section>
+  <footer class="no-print">JadwalPro • Format Jadwal Induk F4 • Cetak F4 (215.9 × 355.6 mm)</footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let db={
+  periods:[],
+  days:['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],
+  teachers:[],
+  subjects:[],
+  classes:[],
+  lessons:[],
+  cards:[],
+  logoLeft:'',
+  logoRight:'',
+  duties:[],
+  notes:''
+};
+
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+  ['jadwal','identitas','waktu','data','piket','github'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));
+}));
+
+function decodeXMLBuffer(raw){
+  const bytes=new Uint8Array(raw);
+  let xml=new TextDecoder('utf-8').decode(bytes);
+  if(xml.charCodeAt(0)===0xFEFF)xml=xml.slice(1);
+  const encMatch=xml.slice(0,250).match(/encoding\s*=\s*["']([^"']+)["']/i);
+  const declaredEnc=encMatch?encMatch[1].trim().toLowerCase():'';
+  if(declaredEnc && declaredEnc!=='utf-8' && declaredEnc!=='utf8'){
+    try{
+      xml=new TextDecoder(declaredEnc).decode(bytes);
+      if(xml.charCodeAt(0)===0xFEFF)xml=xml.slice(1);
+    }catch(_){}
+  }
+  let doc=new DOMParser().parseFromString(xml,'application/xml');
+  if(doc.querySelector('parsererror')){
+    try{
+      const fallback=new TextDecoder('windows-1252').decode(bytes).replace(/encoding\s*=\s*["'][^"']+["']/i,'encoding="UTF-8"');
+      const doc2=new DOMParser().parseFromString(fallback,'application/xml');
+      if(!doc2.querySelector('parsererror'))return {xml:fallback,doc:doc2};
+    }catch(_){}
+  }
+  return {xml,doc};
+}
+
+$('xmlFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+  try{
+    const hasXmlExt=/\.xml$/i.test(f.name);
+    const hasXmlMime=/xml/i.test(f.type);
+    if(!hasXmlExt && !hasXmlMime)throw Error('Pilih berkas berekstensi .xml.');
+    const raw=await f.arrayBuffer();
+    if(!raw.byteLength)throw Error('Berkas XML kosong.');
+    const {doc}=decodeXMLBuffer(raw);
+    parseXMLDoc(doc);
+    $('status').textContent='XML dibaca: '+f.name;
+    $('loadError').classList.add('hidden');
+    refreshStats();renderEditors();renderSchedule();
+  }catch(err){
+    $('loadError').textContent='Gagal membaca XML: '+(err?.message||String(err));
+    $('loadError').classList.remove('hidden');
+  }finally{
+    e.target.value='';
+  }
+});
+
+function attrsToObj(el){
+  const obj={};
+  for(const a of el.attributes)obj[a.name]=a.value;
+  return obj;
+}
+
+function collectItems(root,containerName,itemTag){
+  const containers=[...root.getElementsByTagName('*')].filter(el=>el.localName===containerName);
+  const rows=[];
+  for(const c of containers){
+    for(const child of c.children){
+      if(child.localName===itemTag)rows.push(attrsToObj(child));
+    }
+  }
+  if(rows.length)return rows;
+  return [...root.getElementsByTagName('*')].filter(el=>el.localName===itemTag).map(attrsToObj);
+}
+
+function parseXMLDoc(doc){
+  const parserErr=doc.querySelector('parsererror');
+  if(parserErr){
+    const detail=(parserErr.textContent||'').trim().split('\n')[0];
+    throw Error('Format XML tidak valid'+(detail?': '+detail:'.'));
+  }
+  const root=doc.documentElement;
+  if(!root||root.localName!=='timetable')throw Error('File bukan ekspor XML aSc Timetables (<timetable>).');
+
+  db.periods=collectItems(root,'periods','period').sort((a,b)=>(+a.period||0)-(+b.period||0));
+  const rawDays=collectItems(root,'daysdefs','daysdef');
+  const dayNames=rawDays.map(x=>x.name).filter(n=>['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'].includes(n));
+  db.days=dayNames.length?dayNames:['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+
+  db.subjects=collectItems(root,'subjects','subject').map((x,idx)=>({
+    id:x.id,
+    name:x.name||x.short||x.id,
+    code:x.short||String.fromCharCode(65+idx)
+  }));
+  db.teachers=collectItems(root,'teachers','teacher').map((x,idx)=>({
+    id:x.id,
+    name:x.name||[x.firstname,x.lastname].filter(Boolean).join(' ')||x.short||'',
+    code:x.short||String(idx+1)
+  }));
+  db.classes=collectItems(root,'classes','class').map(x=>({
+    id:x.id,
+    name:x.name||x.short||x.id
+  }));
+  db.lessons=collectItems(root,'lessons','lesson');
+  db.cards=collectItems(root,'cards','card');
+
+  const missing=[];
+  if(!db.classes.length)missing.push('classes');
+  if(!db.lessons.length)missing.push('lessons');
+  if(!db.cards.length)missing.push('cards');
+  if(missing.length)throw Error('Bagian tidak ditemukan/kosong pada XML: '+missing.join(', ')+'.');
+}
+
+function refreshStats(){
+  $('nClass').textContent=db.classes.length;
+  $('nTeacher').textContent=db.teachers.length;
+  $('nSubject').textContent=db.subjects.length;
+  $('nLesson').textContent=db.cards.length;
+}
+
+function esc(s){
+  return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function timeToMin(t){
+  const parts=String(t||'0:0').split(':').map(Number);
+  return (parts[0]||0)*60+(parts[1]||0);
+}
+
+function fmtTime(min){
+  return String(Math.floor(min/60)).padStart(2,'0')+'.'+String(min%60).padStart(2,'0');
+}
+
+function normalizeClock(val){
+  const raw=String(val||'').trim();
+  if(!raw)return '';
+  const m=raw.match(/^(\d{1,2})[:.](\d{2})$/);
+  if(!m)return raw;
+  return String(+m[1]).padStart(2,'0')+'.'+m[2];
+}
+
+function toggleFridayBreakCustom(){
+  const mode=$('fridayBreakMode')?.value||'same';
+  const isAfter=(mode==='after_period');
+  const isCustom=(mode==='custom_time');
+  if($('fridayAfterWrap'))$('fridayAfterWrap').classList.toggle('hidden',!isAfter);
+  if($('fridayDurWrap'))$('fridayDurWrap').classList.toggle('hidden',!isAfter);
+  if($('fridayCustomStartWrap'))$('fridayCustomStartWrap').classList.toggle('hidden',!isCustom);
+  if($('fridayCustomEndWrap'))$('fridayCustomEndWrap').classList.toggle('hidden',!isCustom);
+}
+
+function moveTeacher(index,delta){
+  const target=index+delta;
+  if(target<0 || target>=db.teachers.length)return;
+  const temp=db.teachers[index];
+  db.teachers[index]=db.teachers[target];
+  db.teachers[target]=temp;
+  renderEditors();
+  renderSchedule();
+}
+
+function getPeriods(){
+  if(db.periods.length)return db.periods;
+  return Array.from({length:8},(_,i)=>({
+    period:String(i+1),
+    name:String(i+1),
+    starttime:fmtTime(7*60+30+i*40),
+    endtime:fmtTime(7*60+30+(i+1)*40)
+  }));
+}
+
+function parseSpecialActivities(){
+  const map=new Map();
+  const raw=($('specialActivities')?.value||'').split(',');
+  for(const item of raw){
+    const parts=item.split('=');
+    if(parts.length<2)continue;
+    const label=parts.slice(1).join('=').trim();
+    const keyParts=parts[0].trim().split(':');
+    if(keyParts.length<2)continue;
+    const day=keyParts[0].trim().toLowerCase();
+    const jam=String(+keyParts[1].trim()||keyParts[1].trim());
+    if(day && jam && label)map.set(day+'_'+jam,label);
+  }
+  return map;
+}
+
+function buildMatrix(){
+  const lessonMap=new Map(db.lessons.map(l=>[l.id,l]));
+  const teacherCodeMap=new Map(db.teachers.map(t=>[t.id,t.code||t.name]));
+  const subjectCodeMap=new Map(db.subjects.map(s=>[s.id,s.code||s.name]));
+  const cellMap=new Map();
+
+  for(const c of db.cards){
+    const l=lessonMap.get(c.lessonid);
+    if(!l)continue;
+    const dayIndices=(c.days||'').split('').map((v,i)=>v==='1'?i:-1).filter(i=>i>=0);
+    const subjCode=subjectCodeMap.get(l.subjectid)||'';
+    const teachCodes=(l.teacherids||'').split(',').map(tid=>teacherCodeMap.get(tid.trim())||'').filter(Boolean);
+    const classIds=(l.classids||'').split(',').map(cid=>cid.trim()).filter(Boolean);
+    const label=(teachCodes.length?teachCodes.join('/')+' ':'')+(subjCode||'');
+    for(const dIdx of dayIndices){
+      for(const cid of classIds){
+        const k=dIdx+'_'+c.period+'_'+cid;
+        const arr=cellMap.get(k)||[];
+        if(label.trim() && !arr.includes(label.trim()))arr.push(label.trim());
+        cellMap.set(k,arr);
+      }
+    }
+  }
+  return cellMap;
+}
+
+function classHeaderClass(name){
+  const s=String(name||'').trim().toUpperCase();
+  if(s.startsWith('IX') || s.startsWith('9'))return 'cls-9';
+  if(s.startsWith('VIII') || s.startsWith('8'))return 'cls-8';
+  return 'cls-7';
+}
+
+function dayInitial(dayName){
+  const d=String(dayName||'').trim().toUpperCase();
+  if(d==='KAMIS')return 'K';
+  if(d==='JUMAT')return 'J';
+  return d.charAt(0)||'';
+}
+
+function renderSchedule(){
+  const hasData=db.classes.length>0 || db.cards.length>0 || db.teachers.length>0 || db.subjects.length>0;
+  if(!hasData){
+    $('preview').innerHTML='<div class="muted">Belum ada data jadwal. Unggah file XML aSc Timetables atau muat konfigurasi yang tersimpan.</div>';
+    $('printArea').innerHTML='';
+    $('printArea').classList.add('hidden');
+    return;
+  }
+
+  const periods=getPeriods();
+  const days=db.days;
+  const classes=db.classes;
+  const cellMap=buildMatrix();
+  const specialMap=parseSpecialActivities();
+  const breakAfter=+($('breakAfter')?.value||0);
+  const breakLabel=($('breakLabel')?.value||'ISTIRAHAT').trim()||'ISTIRAHAT';
+  const breakDur=+($('breakDuration')?.value||0);
+
+  const logoLeftHtml=db.logoLeft
+    ?`<img src="${db.logoLeft}" alt="Logo Kiri">`
+    :`<div class="induk-logo-placeholder no-print">Logo Kiri</div>`;
+  const logoRightHtml=db.logoRight
+    ?`<img src="${db.logoRight}" alt="Logo Kanan">`
+    :`<div class="induk-logo-placeholder no-print">Logo Kanan</div>`;
+
+  let tbodyHtml='';
+  days.forEach((day,dIdx)=>{
+    const dayLower=day.toLowerCase();
+    const dayPeriods=periods.filter(p=>{
+      const dStr=String(p.days||'').trim();
+      if(!dStr)return true;
+      return dStr[dIdx]==='1';
+    });
+    const listPeriods=dayPeriods.length?dayPeriods:periods;
+
+    const isFriday=(dayLower==='jumat'||dayLower==="jum'at");
+    const friMode=isFriday?($('fridayBreakMode')?.value||'same'):'same';
+    let effAfter=breakAfter;
+    let effLabel=breakLabel;
+    let effDur=breakDur;
+    let customBreakRange='';
+
+    if(isFriday){
+      if(friMode==='none'){
+        effAfter=0;
+      }else if(friMode==='after_period'){
+        effAfter=+($('fridayBreakAfter')?.value||0);
+        effDur=+($('fridayBreakDuration')?.value||0);
+        effLabel=($('fridayBreakLabel')?.value||'ISTIRAHAT JUMAT').trim()||'ISTIRAHAT JUMAT';
+      }else if(friMode==='custom_time'){
+        effAfter=breakAfter>0?breakAfter:(listPeriods.length>=3?3:0);
+        effLabel=($('fridayBreakLabel')?.value||'ISTIRAHAT JUMAT').trim()||'ISTIRAHAT JUMAT';
+        const sTxt=normalizeClock($('fridayBreakStart')?.value||'');
+        const eTxt=normalizeClock($('fridayBreakEnd')?.value||'');
+        customBreakRange=(sTxt && eTxt)?`${sTxt}-${eTxt}`:(sTxt||eTxt);
+      }
+    }
+
+    let totalRows=listPeriods.length;
+    if(effAfter>0 && listPeriods.some(p=>(+p.period)===effAfter)){
+      totalRows+=1;
+    }
+
+    listPeriods.forEach((p,pIdx)=>{
+      const jamNum=+p.period||(pIdx+1);
+      const isFirstRow=(pIdx===0);
+      const timeRange=(p.starttime && p.endtime)?`${p.starttime}-${p.endtime}`:(p.name||'');
+      const specialText=specialMap.get(dayLower+'_'+jamNum);
+
+      tbodyHtml+='<tr class="'+(specialText?'row-special':'')+'">';
+      if(isFirstRow){
+        tbodyHtml+=`<td class="col-day" rowspan="${totalRows}"><span class="day-vert">${esc(day.toUpperCase())}</span></td>`;
+      }
+      tbodyHtml+=`<td class="col-time">${esc(timeRange)}</td>`;
+      tbodyHtml+=`<td class="col-jam">${esc(jamNum)}</td>`;
+
+      if(specialText){
+        tbodyHtml+=`<td class="special-cell" colspan="${Math.max(1,classes.length)}">${esc(specialText)}</td>`;
+      }else{
+        classes.forEach(cls=>{
+          const items=cellMap.get(`${dIdx}_${jamNum}_${cls.id}`)||[];
+          const text=items.join(' / ');
+          tbodyHtml+=`<td>${text?`<span class="cell-code">${esc(text)}</span>`:'<span class="cell-empty"></span>'}</td>`;
+        });
+      }
+      tbodyHtml+='</tr>';
+
+      if(effAfter>0 && jamNum===effAfter){
+        let breakTimeStr='';
+        if(isFriday && friMode==='custom_time'){
+          breakTimeStr=customBreakRange;
+        }else{
+          const endMin=timeToMin(p.endtime||'0:0');
+          breakTimeStr=(p.endtime && effDur>0)?`${p.endtime}-${fmtTime(endMin+effDur)}`:'';
+        }
+        tbodyHtml+='<tr class="row-break">';
+        tbodyHtml+=`<td class="col-time">${esc(breakTimeStr)}</td>`;
+        tbodyHtml+=`<td class="col-jam break-cell" colspan="${Math.max(1,classes.length+1)}">${esc(effLabel)}</td>`;
+        tbodyHtml+='</tr>';
+      }
+    });
+  });
+
+  const subjRowsHtml=db.subjects.map(s=>
+    `<tr><td class="code-col">${esc(s.code)}</td><td class="name-col" title="${esc(s.name)}">${esc(s.name)}</td></tr>`
+  ).join('') || '<tr><td class="code-col"></td><td class="name-col"></td></tr>';
+
+  const teachRowsHtml=db.teachers.map(t=>
+    `<tr><td class="code-col">${esc(t.code)}</td><td class="name-col" title="${esc(t.name)}">${esc(t.name)}</td></tr>`
+  ).join('') || '<tr><td class="code-col"></td><td class="name-col"></td></tr>';
+
+  const dutyRowsHtml=db.duties.map(d=>
+    `<tr><td class="code-col">${esc(dayInitial(d.day))}</td><td class="name-col" title="${esc(d.name)}">${esc(d.name)}</td></tr>`
+  ).join('') || Array.from({length:6},()=>'<tr><td class="code-col"></td><td class="name-col"></td></tr>').join('');
+
+  const currentNotes=db.notes||'';
+
+  const sheetHtml=`
+    <div class="induk-sheet">
+      <div class="induk-kop">
+        <div class="induk-logo">${logoLeftHtml}</div>
+        <div class="induk-kop-text">
+          <div class="kop-title">${esc($('docTitle').value)}</div>
+          <div class="kop-sub">${esc($('academicYear').value)}</div>
+          <div class="kop-addr">${esc($('address').value)}</div>
+          <div class="kop-email">${esc($('email').value)}</div>
+        </div>
+        <div class="induk-logo">${logoRightHtml}</div>
+      </div>
+
+      <div class="induk-main-grid">
+        <table class="induk-table">
+          <thead>
+            <tr class="top-hdr">
+              <th class="col-day" rowspan="2">HARI</th>
+              <th class="col-time" rowspan="2">WAKTU</th>
+              <th class="col-jam" rowspan="2">JAM<br>KE</th>
+              <th colspan="${Math.max(1,classes.length)}">KELAS</th>
+            </tr>
+            <tr class="sub-hdr">
+              ${classes.map(c=>`<th class="col-cls cls-hdr ${classHeaderClass(c.name)}">${esc(c.name)}</th>`).join('') || '<th>-</th>'}
+            </tr>
+          </thead>
+          <tbody>
+            ${tbodyHtml}
+          </tbody>
+        </table>
+
+        <div class="right-legend">
+          <table class="legend-table">
+            <thead>
+              <tr><th class="sec-hdr" colspan="2">KODE MAPEL.</th></tr>
+            </thead>
+            <tbody>${subjRowsHtml}</tbody>
+            <thead>
+              <tr><th class="sec-hdr" colspan="2">KODE GURU</th></tr>
+            </thead>
+            <tbody>${teachRowsHtml}</tbody>
+            <thead>
+              <tr><th class="sec-hdr" colspan="2">Guru Piket</th></tr>
+            </thead>
+            <tbody>${dutyRowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="induk-footer">
+        <div class="notes-box">
+          <div class="notes-title">KETERANGAN:</div>
+          <textarea class="notes-textarea" placeholder="Ketik catatan manual di sini (atau biarkan kosong)..." oninput="updateNotesFromSheet(this.value)">${esc(currentNotes)}</textarea>
+          <div class="notes-print-text">${esc(currentNotes)}</div>
+        </div>
+        <div class="sign-box">
+          <div>${esc($('signLabel').value)}</div>
+          <div>${esc($('signRole').value)}</div>
+          <div class="sign-space"></div>
+          <div><u>${esc($('principal').value)}</u></div>
+          <div>${esc($('nip').value)}</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  $('preview').innerHTML=sheetHtml;
+  $('printArea').innerHTML=sheetHtml;
+  $('printArea').classList.remove('hidden');
+}
+
+function updateNotesFromSheet(val){
+  db.notes=val;
+  if($('notesInput'))$('notesInput').value=val;
+  const printEl=$('printArea').querySelector('.notes-print-text');
+  if(printEl)printEl.textContent=val;
+}
+
+function syncNotesFromInput(){
+  db.notes=$('notesInput').value;
+  renderSchedule();
+}
+
+function clearNotes(){
+  db.notes='';
+  if($('notesInput'))$('notesInput').value='';
+  renderSchedule();
+}
+
+function renderEditors(){
+  $('subjectRows').innerHTML=db.subjects.map((s,i)=>
+    `<tr>
+      <td><input value="${esc(s.code)}" onchange="db.subjects[${i}].code=this.value;renderSchedule()"></td>
+      <td><input value="${esc(s.name)}" onchange="db.subjects[${i}].name=this.value;renderSchedule()"></td>
+      <td><button class="btn small orange" onclick="db.subjects.splice(${i},1);renderEditors();refreshStats();renderSchedule()">Hapus</button></td>
+    </tr>`
+  ).join('');
+
+  $('teacherRows').innerHTML=db.teachers.map((t,i)=>
+    `<tr>
+      <td>
+        <div class="move-btns">
+          <button type="button" class="btn secondary icon-btn" title="Geser ke atas" ${i===0?'disabled':''} onclick="moveTeacher(${i},-1)">▲</button>
+          <button type="button" class="btn secondary icon-btn" title="Geser ke bawah" ${i===db.teachers.length-1?'disabled':''} onclick="moveTeacher(${i},1)">▼</button>
+        </div>
+      </td>
+      <td><input value="${esc(t.code)}" onchange="db.teachers[${i}].code=this.value;renderSchedule()"></td>
+      <td><input value="${esc(t.name)}" onchange="db.teachers[${i}].name=this.value;renderSchedule()"></td>
+      <td><button type="button" class="btn small orange" onclick="db.teachers.splice(${i},1);renderEditors();refreshStats();renderSchedule()">Hapus</button></td>
+    </tr>`
+  ).join('');
+
+  $('teacherDutyOptions').innerHTML=db.teachers.map(t=>
+    `<option value="${esc(t.code+' - '+t.name)}">`
+  ).join('');
+
+  renderDuties();
+}
+
+function addSubject(){
+  const name=$('newSubjectName').value.trim();
+  const code=$('newSubjectCode').value.trim();
+  if(!name)return alert('Isi nama mata pelajaran.');
+  db.subjects.push({id:'sub_'+Date.now(),name,code:code||name.slice(0,2).toUpperCase()});
+  $('newSubjectCode').value='';$('newSubjectName').value='';
+  renderEditors();refreshStats();renderSchedule();
+}
+
+function addTeacher(){
+  const name=$('newTeacherName').value.trim();
+  const code=$('newTeacherCode').value.trim();
+  if(!name)return alert('Isi nama guru.');
+  db.teachers.push({id:'tch_'+Date.now(),name,code:code||String(db.teachers.length+1)});
+  $('newTeacherCode').value='';$('newTeacherName').value='';
+  renderEditors();refreshStats();renderSchedule();
+}
+
+function addDuty(){
+  const rawName=$('dutyName').value.trim();
+  if(!rawName)return alert('Isi kode/nama guru piket.');
+  db.duties.push({day:$('dutyDay').value,name:rawName});
+  $('dutyName').value='';
+  renderDuties();renderSchedule();
+}
+
+function renderDuties(){
+  $('dutyRows').innerHTML=db.duties.map((d,i)=>
+    `<tr>
+      <td>${esc(d.day)}</td>
+      <td>${esc(d.name)}</td>
+      <td><button class="btn small orange" onclick="db.duties.splice(${i},1);renderDuties();renderSchedule()">Hapus</button></td>
+    </tr>`
+  ).join('');
+}
+
+$('logoLeftFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{db.logoLeft=r.result;$('logoLeftPreview').innerHTML=`<img src="${db.logoLeft}">`;renderSchedule();};
+  r.readAsDataURL(f);
+});
+
+$('logoRightFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{db.logoRight=r.result;$('logoRightPreview').innerHTML=`<img src="${db.logoRight}">`;renderSchedule();};
+  r.readAsDataURL(f);
+});
+
+function clearLogo(side){
+  if(side==='left'){db.logoLeft='';$('logoLeftPreview').innerHTML='Logo Kiri';}
+  else{db.logoRight='';$('logoRightPreview').innerHTML='Logo Kanan';}
+  renderSchedule();
+}
+
+function config(){
+  return {
+    db,
+    fields:Object.fromEntries([
+      'docTitle','academicYear','address','email','signLabel','signRole','principal','nip',
+      'breakAfter','breakLabel','breakDuration','specialActivities',
+      'fridayBreakMode','fridayBreakAfter','fridayBreakDuration','fridayBreakStart','fridayBreakEnd','fridayBreakLabel'
+    ].map(id=>[id,$(id)?.value||'']))
+  };
+}
+
+function downloadBackup(){
+  const blob=new Blob([JSON.stringify(config(),null,2)],{type:'application/json'});
+  downloadBlob(blob,'jadwalpro-induk-konfigurasi.json');
+}
+
+function loadBackup(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const x=JSON.parse(r.result);
+      db=Object.assign({periods:[],days:['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],teachers:[],subjects:[],classes:[],lessons:[],cards:[],logoLeft:'',logoRight:'',duties:[],notes:''},x.db||{});
+      Object.entries(x.fields||{}).forEach(([k,v])=>{if($(k))$(k).value=v;});
+      toggleFridayBreakCustom();
+      if($('notesInput'))$('notesInput').value=db.notes||'';
+      if(db.logoLeft)$('logoLeftPreview').innerHTML=`<img src="${db.logoLeft}">`;
+      if(db.logoRight)$('logoRightPreview').innerHTML=`<img src="${db.logoRight}">`;
+      refreshStats();renderEditors();renderSchedule();
+      $('status').textContent='Konfigurasi dimuat';
+    }catch(_){alert('File konfigurasi tidak valid.');}
+  };
+  r.readAsText(f);
+}
+
+function downloadBlob(blob,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function downloadApp(){
+  const source='<!doctype html>\n'+document.documentElement.outerHTML;
+  downloadBlob(new Blob([source],{type:'text/html'}),'index.html');
+}
+</script>
+</body>
+</html>
