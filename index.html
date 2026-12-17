@@ -287,6 +287,11 @@ table.legend-table td.blank-row{
   .notes-print-text{display:block!important}
   .induk-logo-placeholder{display:none!important}
 }
+
+.gh-save-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:10px 12px;border:1px solid #dbeafe;border-radius:11px;background:#f8faff}
+.gh-save-status{font-size:12px;font-weight:700;color:#1e40af}
+.gh-save-status.ok{color:#047857}
+.gh-save-status.err{color:#b91c1c}
 </style>
 </head>
 <body>
@@ -561,7 +566,44 @@ table.legend-table td.blank-row{
       <li>Buat repositori baru di GitHub dan unggah file <code>index.html</code> ini.</li>
       <li>Buka <b>Settings → Pages</b>, pilih branch <b>main</b> dan folder <b>/(root)</b>, lalu Save.</li>
     </ol>
-    <button class="btn" onclick="downloadApp()">⬇ Unduh index.html</button>
+    <div class="field full">
+      <div class="sub-box">
+        <h4>🔗 Pengaturan Simpan Langsung ke GitHub (Contents API)</h4>
+        <div class="grid">
+          <div class="field">
+            <label>Owner / Username GitHub</label>
+            <input id="ghOwner" placeholder="contoh: username-anda">
+          </div>
+          <div class="field">
+            <label>Nama Repository</label>
+            <input id="ghRepo" placeholder="contoh: jadwal-sekolah">
+          </div>
+          <div class="field">
+            <label>Branch</label>
+            <input id="ghBranch" value="main">
+          </div>
+          <div class="field wide">
+            <label>Path File Konfigurasi JSON di Repo</label>
+            <input id="ghPath" value="jadwalpro-konfigurasi.json">
+            <div class="hint">File ini diperbarui otomatis saat klik <b>💾 Simpan ke GitHub</b> di tab mana pun.</div>
+          </div>
+          <div class="field wide">
+            <label>Personal Access Token (PAT) GitHub</label>
+            <input id="ghToken" type="password" placeholder="ghp_... atau github_pat_... (izin Contents: Read & Write)">
+            <div class="hint">Token disimpan hanya di memori/browser lokal (opsional: ingat di browser sesi ini).</div>
+          </div>
+          <div class="field full">
+            <label><input id="ghRememberToken" type="checkbox" style="width:auto;margin-right:6px">Ingat Token di perangkat ini (localStorage)</label>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button type="button" class="btn" onclick="saveConfigToGitHub()">💾 Simpan ke GitHub Sekarang</button>
+          <button type="button" class="btn secondary" onclick="loadConfigFromGitHub()">⬇ Muat Konfigurasi dari GitHub</button>
+          <button type="button" class="btn secondary" onclick="clearGhToken()">Hapus Token Tersimpan</button>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="downloadApp()">⬇ Unduh index.html</button></div>
   </section>
 
   <section id="printArea" class="panel hidden"></section>
@@ -1139,6 +1181,187 @@ function downloadBlob(blob,name){
   URL.revokeObjectURL(a.href);
 }
 
+const GH_TOKEN_KEY='jadwalpro_gh_token_v1';
+const GH_META_KEY='jadwalpro_gh_meta_v1';
+let ghFileSha='';
+
+function ghSaveBarHtml(){
+  return `<div class="gh-save-bar">
+    <button type="button" class="btn green small" onclick="saveConfigToGitHub()">💾 Simpan ke GitHub</button>
+    <span class="gh-save-status" id="ghStatusInline">Siap menyimpan ke GitHub (atur repo & token di tab GitHub)</span>
+  </div>`;
+}
+
+function setGhStatus(msg, type){
+  const el=$('ghStatusInline');
+  if(!el)return;
+  el.textContent=msg;
+  el.className='gh-save-status'+(type?' '+type:'');
+}
+
+function toBase64Utf8(str){
+  const bytes=new TextEncoder().encode(str);
+  let bin='';
+  for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function fromBase64Utf8(b64){
+  const bin=atob(String(b64||'').replace(/\s+/g,''));
+  const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function getGhSettings(){
+  const owner=($('ghOwner')?.value||'').trim();
+  const repo=($('ghRepo')?.value||'').trim();
+  const branch=($('ghBranch')?.value||'main').trim()||'main';
+  const filePath=($('ghPath')?.value||'jadwalpro-konfigurasi.json').trim().replace(/^\/+/, '');
+  const token=($('ghToken')?.value||'').trim();
+  return {owner,repo,branch,filePath,token};
+}
+
+function persistGhMeta(){
+  const {owner,repo,branch,filePath}=getGhSettings();
+  localStorage.setItem(GH_META_KEY,JSON.stringify({owner,repo,branch,filePath}));
+  if($('ghRememberToken')?.checked && $('ghToken')?.value.trim()){
+    localStorage.setItem(GH_TOKEN_KEY,$('ghToken').value.trim());
+  }
+}
+
+function clearGhToken(){
+  localStorage.removeItem(GH_TOKEN_KEY);
+  if($('ghToken'))$('ghToken').value='';
+  if($('ghRememberToken'))$('ghRememberToken').checked=false;
+  setGhStatus('Token GitHub dihapus dari penyimpanan lokal.','');
+}
+
+function restoreGhSettings(){
+  try{
+    const meta=JSON.parse(localStorage.getItem(GH_META_KEY)||'{}');
+    if(meta.owner && $('ghOwner'))$('ghOwner').value=meta.owner;
+    if(meta.repo && $('ghRepo'))$('ghRepo').value=meta.repo;
+    if(meta.branch && $('ghBranch'))$('ghBranch').value=meta.branch;
+    if(meta.filePath && $('ghPath'))$('ghPath').value=meta.filePath;
+    const savedTok=localStorage.getItem(GH_TOKEN_KEY);
+    if(savedTok && $('ghToken')){
+      $('ghToken').value=savedTok;
+      if($('ghRememberToken'))$('ghRememberToken').checked=true;
+    }
+  }catch(_){}
+}
+
+async function fetchExistingSha(owner,repo,filePath,branch,token){
+  const url=`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${filePath.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(branch)}`;
+  const res=await fetch(url,{
+    headers:{
+      'Authorization':'Bearer '+token,
+      'Accept':'application/vnd.github+json'
+    }
+  });
+  if(res.status===404)return '';
+  if(!res.ok){
+    const errData=await res.json().catch(()=>({}));
+    throw Error(errData.message||`Gagal mengecek file di GitHub (HTTP ${res.status})`);
+  }
+  const data=await res.json();
+  return data.sha||'';
+}
+
+async function saveConfigToGitHub(){
+  const {owner,repo,branch,filePath,token}=getGhSettings();
+  if(!owner || !repo || !filePath || !token){
+    setGhStatus('Lengkapi Owner, Repository, Path File, dan Token di tab GitHub terlebih dahulu.','err');
+    alert('Silakan isi Owner/Username, Nama Repository, Path File, dan Token GitHub di tab "🚀 GitHub" terlebih dahulu.');
+    return;
+  }
+  persistGhMeta();
+  setGhStatus('Menyimpan ke GitHub...','');
+  try{
+    const sha=ghFileSha || await fetchExistingSha(owner,repo,filePath,branch,token);
+    const payloadStr=JSON.stringify(config(),null,2);
+    const url=`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${filePath.split('/').map(encodeURIComponent).join('/')}`;
+    const body={
+      message:`Update ${filePath} via JadwalPro`,
+      content:toBase64Utf8(payloadStr),
+      branch
+    };
+    if(sha)body.sha=sha;
+    const res=await fetch(url,{
+      method:'PUT',
+      headers:{
+        'Authorization':'Bearer '+token,
+        'Accept':'application/vnd.github+json',
+        'Content-Type':'application/json'
+      },
+      body:JSON.stringify(body)
+    });
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok){
+      throw Error(data.message||`Gagal menyimpan ke GitHub (HTTP ${res.status})`);
+    }
+    ghFileSha=data.content?.sha||'';
+    const waktu=new Date().toLocaleTimeString('id-ID');
+    setGhStatus(`Tersimpan ke GitHub (${branch}/${filePath}) pukul ${waktu}`,'ok');
+    if($('status'))$('status').textContent='Tersimpan di GitHub ('+waktu+')';
+  }catch(err){
+    ghFileSha='';
+    setGhStatus('Gagal simpan GitHub: '+(err?.message||String(err)),'err');
+    alert('Gagal menyimpan ke GitHub: '+(err?.message||String(err)));
+  }
+}
+
+async function loadConfigFromGitHub(){
+  const {owner,repo,branch,filePath,token}=getGhSettings();
+  if(!owner || !repo || !filePath){
+    alert('Isi Owner, Repository, dan Path File di tab "🚀 GitHub".');
+    return;
+  }
+  persistGhMeta();
+  setGhStatus('Memuat konfigurasi dari GitHub...','');
+  try{
+    const url=`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${filePath.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(branch)}`;
+    const headers={'Accept':'application/vnd.github+json'};
+    if(token)headers['Authorization']='Bearer '+token;
+    const res=await fetch(url,{headers});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok){
+      throw Error(data.message||`Gagal memuat dari GitHub (HTTP ${res.status})`);
+    }
+    ghFileSha=data.sha||'';
+    const parsed=JSON.parse(fromBase64Utf8(data.content||''));
+    db=Object.assign({periods:[],days:['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],teachers:[],subjects:[],classes:[],lessons:[],cards:[],logoLeft:'',logoRight:'',duties:[],notes:''},parsed.db||{});
+    Object.entries(parsed.fields||{}).forEach(([k,v])=>{if($(k))$(k).value=v;});
+    toggleFridayBreakCustom();
+    if($('notesInput'))$('notesInput').value=db.notes||'';
+    if(db.logoLeft)$('logoLeftPreview').innerHTML=`<img src="${db.logoLeft}">`;
+    if(db.logoRight)$('logoRightPreview').innerHTML=`<img src="${db.logoRight}">`;
+    refreshStats();renderEditors();renderSchedule();
+    setGhStatus(`Dimuat dari GitHub (${branch}/${filePath})`,'ok');
+    if($('status'))$('status').textContent='Konfigurasi dimuat dari GitHub';
+  }catch(err){
+    setGhStatus('Gagal memuat dari GitHub: '+(err?.message||String(err)),'err');
+    alert('Gagal memuat dari GitHub: '+(err?.message||String(err)));
+  }
+}
+
+function injectSaveBars(){
+  ['jadwal','identitas','waktu','data','piket'].forEach(tabName=>{
+    const panel=$('tab-'+tabName);
+    if(panel && !panel.querySelector('.gh-save-bar')){
+      const wrap=document.createElement('div');
+      wrap.innerHTML=ghSaveBarHtml();
+      panel.appendChild(wrap.firstElementChild);
+    }
+  });
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  injectSaveBars();
+  restoreGhSettings();
+});
+
 function downloadApp(){
   const source='<!doctype html>\n'+document.documentElement.outerHTML;
   downloadBlob(new Blob([source],{type:'text/html'}),'index.html');
@@ -1146,3 +1369,10 @@ function downloadApp(){
 </script>
 </body>
 </html>
+```[cite: 2, 3]
+
+### Cara Cepat Pakai di GitHub Pages
+* Simpan kode di atas sebagai **`index.html`** di folder utama (*root*) repositori GitHub Anda agar halaman utama GitHub Pages langsung terbuka tanpa 404[cite: 2, 3].
+* Isi **Owner**, **Repository**, **Branch**, **Path File**, dan **Personal Access Token** di tab **🚀 GitHub**, lalu gunakan tombol **💾 Simpan ke GitHub** di tab mana pun saat data diperbarui[cite: 3].
+
+Apakah sudah berhasil disalin dan dibuka di browser maupun GitHub Pages?
