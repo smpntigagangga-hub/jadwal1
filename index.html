@@ -1,6 +1,5 @@
 <!doctype html>
-<html lang="id">
-<head>
+<html lang="id"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JadwalPro — Generator Jadwal Sekolah (Format F4 Induk)</title>
@@ -313,9 +312,9 @@ table.legend-table td.blank-row{
   <section class="hero no-print">
     <div>
       <h2>Jadwal Pelajaran Induk Format F4</h2>
-      <p>Unggah XML aSc Timetables, atur kode mapel/guru & guru piket di aplikasi, lalu isi catatan manual sebelum cetak F4.</p>
+      <p>Unggah XML aSc Timetables, atur kode mapel/guru &amp; guru piket di aplikasi, lalu isi catatan manual sebelum cetak F4.</p>
     </div>
-    <span class="status" id="status">Belum ada file XML</span>
+    <span class="status" id="status">Tersimpan di GitHub (05.28.29)</span>
   </section>
 
   <div class="statgrid no-print">
@@ -326,33 +325,36 @@ table.legend-table td.blank-row{
   </div>
 
   <nav class="tabs no-print">
-    <button class="tab active" data-tab="jadwal">🗓 Jadwal Induk</button>
-    <button class="tab" data-tab="identitas">🏫 Kop & Logo</button>
-    <button class="tab" data-tab="waktu">⏰ Jam & Kegiatan Khusus</button>
-    <button class="tab" data-tab="data">✏️ Kode Mapel & Guru</button>
+    <button class="tab" data-tab="jadwal">🗓 Jadwal Induk</button>
+    <button class="tab" data-tab="identitas">🏫 Kop &amp; Logo</button>
+    <button class="tab" data-tab="waktu">⏰ Jam &amp; Kegiatan Khusus</button>
+    <button class="tab" data-tab="data">✏️ Kode Mapel &amp; Guru</button>
     <button class="tab" data-tab="piket">👥 Guru Piket</button>
-    <button class="tab" data-tab="github">🚀 GitHub</button>
+    <button class="tab active" data-tab="github">🚀 GitHub</button>
   </nav>
 
-  <section id="tab-jadwal" class="panel controls no-print">
-    <h3>📂 Sumber Jadwal & Catatan Manual</h3>
-    <input id="xmlFile" type="file" accept=".xml,text/xml,application/xml" hidden>
+  <section id="tab-jadwal" class="panel controls no-print hidden">
+    <h3>📂 Sumber Jadwal &amp; Catatan Manual</h3>
+    <input id="xmlFile" type="file" accept=".xml,text/xml,application/xml" hidden="">
     <div class="toolbar">
       <button class="btn" onclick="document.getElementById('xmlFile').click()">Pilih file XML</button>
       <button class="btn green" onclick="window.print()">🖨 Cetak F4</button>
       <button class="btn secondary" onclick="clearNotes()">Kosongkan catatan</button>
       <button class="btn secondary" onclick="downloadBackup()">Simpan konfigurasi</button>
-      <label class="btn secondary" style="cursor:pointer">Muat konfigurasi<input type="file" accept=".json" hidden onchange="loadBackup(event)"></label>
+      <label class="btn secondary" style="cursor:pointer">Muat konfigurasi<input type="file" accept=".json" hidden="" onchange="loadBackup(event)"></label>
     </div>
     <div class="notice">
       Catatan di bawah dikosongkan secara default agar dapat diisi manual. Kode Mapel, Kode Guru, dan Guru Piket dapat diisi/diubah langsung melalui tab aplikasi.
     </div>
     <div id="loadError" class="notice warn hidden"></div>
-    <div id="preview" class="muted">Pratinjau jadwal induk akan tampil di sini setelah file XML diunggah (atau klik "Muat konfigurasi" / isi data manual).</div>
-  </section>
+    <div id="preview" class="muted"><div class="muted">Belum ada data jadwal. Unggah file XML aSc Timetables atau muat konfigurasi yang tersimpan.</div></div>
+  <div class="gh-save-bar">
+    <button type="button" class="btn green small" onclick="saveConfigToGitHub()">💾 Simpan ke GitHub</button>
+    <span class="gh-save-status ok" id="ghStatusInline">Tersimpan ke GitHub (main/jadwalpro-induk-konfigurasi (2)) pukul 05.28.29</span>
+  </div></section>
 
   <section id="tab-identitas" class="panel settings hidden no-print">
-    <h3>🏫 Kop Sekolah, Logo Kiri & Kanan, dan Penandatangan</h3>
+    <h3>🏫 Kop Sekolah, Logo Kiri &amp; Kanan, dan Penandatangan</h3>
     <div class="grid">
       <div class="field wide">
         <label>Baris 1 (Judul utama jadwal)</label>
@@ -406,10 +408,13 @@ table.legend-table td.blank-row{
     <div style="margin-top:12px">
       <button class="btn" onclick="renderSchedule()">Terapkan identitas</button>
     </div>
-  </section>
+  <div class="gh-save-bar">
+    <button type="button" class="btn green small" onclick="saveConfigToGitHub()">💾 Simpan ke GitHub</button>
+    <span class="gh-save-status" id="ghStatusInline">Siap menyimpan ke GitHub (atur repo &amp; token di tab GitHub)</span>
+  </div></section>
 
   <section id="tab-waktu" class="panel settings hidden no-print">
-    <h3>⏰ Pengaturan Jam, Istirahat & Kegiatan Khusus</h3>
+    <h3>⏰ Pengaturan Jam, Istirahat &amp; Kegiatan Khusus</h3>
     <div class="notice">
       Waktu dan jam pelajaran diambil dari XML aSc Timetables. Anda juga dapat mengatur jeda istirahat hari biasa maupun khusus hari Jumat, serta baris kegiatan khusus.
     </div>
@@ -420,7 +425,7 @@ table.legend-table td.blank-row{
           <option value="0">Tidak ada</option>
           <option value="2">2</option>
           <option value="3">3</option>
-          <option value="4" selected>4</option>
+          <option value="4" selected="">4</option>
           <option value="5">5</option>
         </select>
       </div>
@@ -440,22 +445,22 @@ table.legend-table td.blank-row{
             <div class="field">
               <label>Mode istirahat hari Jumat</label>
               <select id="fridayBreakMode" onchange="toggleFridayBreakCustom();renderSchedule();">
-                <option value="same" selected>Sama dengan hari biasa</option>
+                <option value="same" selected="">Sama dengan hari biasa</option>
                 <option value="after_period">Setelah jam ke- (durasi menit)</option>
                 <option value="custom_time">Rentang waktu manual (jam:menit)</option>
                 <option value="none">Tidak ada istirahat di hari Jumat</option>
               </select>
             </div>
-            <div class="field" id="fridayAfterWrap">
+            <div class="field hidden" id="fridayAfterWrap">
               <label>Istirahat Jumat setelah jam ke-</label>
               <select id="fridayBreakAfter">
                 <option value="2">2</option>
-                <option value="3" selected>3</option>
+                <option value="3" selected="">3</option>
                 <option value="4">4</option>
                 <option value="5">5</option>
               </select>
             </div>
-            <div class="field" id="fridayDurWrap">
+            <div class="field hidden" id="fridayDurWrap">
               <label>Durasi istirahat Jumat (menit)</label>
               <input id="fridayBreakDuration" type="number" min="0" max="180" value="30">
             </div>
@@ -476,7 +481,7 @@ table.legend-table td.blank-row{
       </div>
 
       <div class="field wide">
-        <label>Kegiatan khusus per hari & jam ke- (format: Hari:Jam=Label, pisahkan koma)</label>
+        <label>Kegiatan khusus per hari &amp; jam ke- (format: Hari:Jam=Label, pisahkan koma)</label>
         <input id="specialActivities" value="Senin:1=Upacara Bendera, Sabtu:1=LITERASI, SENAM, KEBERSIHAN, MAKAN BERSAMA">
         <div class="hint">Contoh: <code>Senin:1=Upacara Bendera, Sabtu:1=LITERASI, SENAM, KEBERSIHAN, MAKAN BERSAMA</code></div>
       </div>
@@ -489,10 +494,13 @@ table.legend-table td.blank-row{
       <button class="btn" onclick="renderSchedule()">Terapkan pengaturan waktu</button>
       <button class="btn secondary" onclick="clearNotes()">Kosongkan catatan</button>
     </div>
-  </section>
+  <div class="gh-save-bar">
+    <button type="button" class="btn green small" onclick="saveConfigToGitHub()">💾 Simpan ke GitHub</button>
+    <span class="gh-save-status" id="ghStatusInline">Siap menyimpan ke GitHub (atur repo &amp; token di tab GitHub)</span>
+  </div></section>
 
   <section id="tab-data" class="panel settings hidden no-print">
-    <h3>✏️ Kode Mata Pelajaran & Kode Guru</h3>
+    <h3>✏️ Kode Mata Pelajaran &amp; Kode Guru</h3>
     <div class="notice">
       Isi atau ubah <b>Kode</b> di sini agar sesuai dengan yang tampil di sel jadwal induk dan tabel legenda kanan. Gunakan tombol <b>▲ / ▼</b> untuk menggeser urutan nama guru ke atas atau ke bawah.
     </div>
@@ -522,7 +530,10 @@ table.legend-table td.blank-row{
       <input id="newTeacherName" placeholder="Nama lengkap guru" style="padding:9px;border:1px solid #d8e0ef;border-radius:8px;flex:1;min-width:200px">
       <button class="btn small" onclick="addTeacher()">+ Tambah guru</button>
     </div>
-  </section>
+  <div class="gh-save-bar">
+    <button type="button" class="btn green small" onclick="saveConfigToGitHub()">💾 Simpan ke GitHub</button>
+    <span class="gh-save-status" id="ghStatusInline">Siap menyimpan ke GitHub (atur repo &amp; token di tab GitHub)</span>
+  </div></section>
 
   <section id="tab-piket" class="panel settings hidden no-print">
     <h3>👥 Guru Piket (Tampil di Panel Kanan Bawah)</h3>
@@ -557,9 +568,12 @@ table.legend-table td.blank-row{
         <tbody id="dutyRows"></tbody>
       </table>
     </div>
-  </section>
+  <div class="gh-save-bar">
+    <button type="button" class="btn green small" onclick="saveConfigToGitHub()">💾 Simpan ke GitHub</button>
+    <span class="gh-save-status" id="ghStatusInline">Siap menyimpan ke GitHub (atur repo &amp; token di tab GitHub)</span>
+  </div></section>
 
-  <section id="tab-github" class="panel settings hidden no-print">
+  <section id="tab-github" class="panel settings no-print">
     <h3>🚀 Publikasikan melalui GitHub Pages</h3>
     <p class="muted">Aplikasi berjalan 100% di browser tanpa server eksternal.</p>
     <ol>
@@ -589,7 +603,7 @@ table.legend-table td.blank-row{
           </div>
           <div class="field wide">
             <label>Personal Access Token (PAT) GitHub</label>
-            <input id="ghToken" type="password" placeholder="ghp_... atau github_pat_... (izin Contents: Read & Write)">
+            <input id="ghToken" type="password" placeholder="ghp_... atau github_pat_... (izin Contents: Read &amp; Write)">
             <div class="hint">Token disimpan hanya di memori/browser lokal (opsional: ingat di browser sesi ini).</div>
           </div>
           <div class="field full">
@@ -1367,8 +1381,8 @@ function downloadApp(){
   downloadBlob(new Blob([source],{type:'text/html'}),'index.html');
 }
 </script>
-</body>
-</html>
+
+
 ```[cite: 2, 3]
 
 ### Cara Cepat Pakai di GitHub Pages
@@ -1376,3 +1390,4 @@ function downloadApp(){
 * Isi **Owner**, **Repository**, **Branch**, **Path File**, dan **Personal Access Token** di tab **🚀 GitHub**, lalu gunakan tombol **💾 Simpan ke GitHub** di tab mana pun saat data diperbarui[cite: 3].
 
 Apakah sudah berhasil disalin dan dibuka di browser maupun GitHub Pages?
+</body></html>
